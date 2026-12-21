@@ -1,4 +1,22 @@
-// Gęsty Las | 1.4.1 | Minecraft Education
+// Gęsty Las | 1.5.0 | Minecraft Education
+enum IleZombie {
+    //% block="mało"
+    Malo = 0,
+    //% block="średnio"
+    Srednio = 1,
+    //% block="dużo"
+    Duzo = 2
+}
+
+enum KoloryNamiotow {
+    //% block="czerwony i niebieski"
+    CzerwonyNiebieski = 0,
+    //% block="żółty i zielony"
+    ZoltyZielony = 1,
+    //% block="fioletowy i pomarańczowy"
+    FioletowyPomaranczowy = 2
+}
+
 //% color="#C2185B" weight=99 icon="\uf1bb" block="Gęsty Las"
 namespace ognisko {
     const faleStarszych = [2, 3, 3, 4, 4]
@@ -8,6 +26,14 @@ namespace ognisko {
     const ogienStarszych = 9
     const ogienMlodszych = 12
     const odstep = 8
+    let liczebnosc = IleZombie.Srednio
+    let spadlyDiamenty = false
+
+    function celDlaFal(latwy: boolean): number {
+        if (liczebnosc == IleZombie.Malo) return latwy ? 2 : 7
+        if (liczebnosc == IleZombie.Duzo) return latwy ? 6 : 15
+        return latwy ? celMlodszych : celStarszych
+    }
     const przeciwnik = "NocnyLas"
     let srodek = player.position()
     let gotowe = false
@@ -175,7 +201,10 @@ namespace ognisko {
             const k = (kierunek + i) % 4
             klocek(x[k], -1, z[k], "glowstone")
             player.execute("particle minecraft:totem_particle " + xyz(x[k], 1, z[k]))
-            player.execute("summon zombie " + przeciwnik + " " + xyz(x[k], 0, z[k]))
+            // Piąty i szósty zombie idą tą samą ścieżką dwa bloki dalej.
+            const sx = i < 4 ? x[k] : x[k] * 12 / 10
+            const sz = i < 4 ? z[k] : z[k] * 12 / 10
+            player.execute("summon zombie " + przeciwnik + " " + xyz(sx, 0, sz))
         }
         if (latwy && !szybko) player.execute("effect @e[type=zombie,name=" + przeciwnik + "] slowness 9 0 true")
     }
@@ -224,6 +253,13 @@ namespace ognisko {
             fale = faleMlodszych
             energia = ogienMlodszych
             mrok = 2
+        }
+        if (liczebnosc == IleZombie.Malo) {
+            if (latwy) fale = [1, 1, 1, 2]
+            else fale = [1, 2, 2, 2, 3]
+        } else if (liczebnosc == IleZombie.Duzo) {
+            if (latwy) fale = [2, 3, 3, 4]
+            else fale = [2, 3, 4, 5, 6]
         }
         player.execute("gamerule domobspawning false")
         player.execute("gamerule domobloot false")
@@ -295,14 +331,19 @@ namespace ognisko {
         player.execute("tp @s " + xyz(0, 0, -2) + " facing " + xyz(0, 7, 10))
         wybuch(false)
         wybuch(true)
+    }
+    function deszczDiamentow(ile: number) {
+        if (!poRundzie || !wynik || spadlyDiamenty) return
+        spadlyDiamenty = true
+        const rundy = Math.max(1, Math.min(5, Math.floor(ile)))
         const dx = [-2, 2, 0, -2, 2]
         const dz = [-1, -1, -2, -3, -3]
         for (let i = 0; i < dx.length; i++) {
             klocek(dx[i], 7, dz[i], "dropper")
-            player.execute("replaceitem block " + xyz(dx[i], 7, dz[i]) + " slot.container 0 diamond 3")
+            player.execute("replaceitem block " + xyz(dx[i], 7, dz[i]) + " slot.container 0 diamond " + rundy)
         }
         player.execute("tp @s " + xyz(0, 0, -2) + " facing " + xyz(0, 3, 5))
-        for (let j = 0; j < 3; j++) {
+        for (let j = 0; j < rundy; j++) {
             for (let i = 0; i < dx.length; i++) klocek(dx[i], 8, dz[i], "redstone_block")
             doChwili(zegar() + 6)
             for (let i = 0; i < dx.length; i++) klocek(dx[i], 8, dz[i], "air")
@@ -340,6 +381,7 @@ namespace ognisko {
         poRundzie = false
         wynik = false
         bylPokaz = false
+        spadlyDiamenty = false
         if (!gotowe) {
             napis("Najpierw las!", "Wpisz las")
             return
@@ -408,6 +450,21 @@ namespace ognisko {
         player.execute("give " + ktoGra + "diamond_sword,quantity=0}] diamond_sword 1")
         budujLas()
     }
+    //% block="kolory namiotów $kolory" weight=89
+    //% kolory.defl=KoloryNamiotow.CzerwonyNiebieski
+    export function namioty(kolory: KoloryNamiotow) {
+        if (!gotowe || zajete) return
+        if (kolory == KoloryNamiotow.ZoltyZielony) {
+            namiot(-5, "yellow_wool")
+            namiot(5, "lime_wool")
+        } else if (kolory == KoloryNamiotow.FioletowyPomaranczowy) {
+            namiot(-5, "purple_wool")
+            namiot(5, "orange_wool")
+        } else {
+            namiot(-5, "red_wool")
+            namiot(5, "blue_wool")
+        }
+    }
     //% block="ustaw noc" weight=95
     export function noc() {
         if (zajete) return
@@ -419,10 +476,14 @@ namespace ognisko {
     export function ogien(ile: number) {
         if (!zajete) moc = Math.max(1, Math.min(30, Math.floor(ile)))
     }
-    //% block="broń obozu, pokonaj $ile zombie" weight=85
-    //% ile.defl=12 ile.min=1 ile.max=16
-    export function bron(ile: number) {
-        rozegraj(false, Math.max(1, Math.min(16, Math.floor(ile))))
+    //% block="liczba zombie $ile" weight=87
+    //% ile.defl=IleZombie.Srednio
+    export function zombie(ile: IleZombie) {
+        if (!zajete) liczebnosc = ile
+    }
+    //% block="broń obozu" weight=85
+    export function walcz() {
+        rozegraj(false, celDlaFal(false))
     }
     //% block="wygrana?" weight=80
     export function wygrana(): boolean {
@@ -433,9 +494,14 @@ namespace ognisko {
     export function komunikat(tekst: string) {
         pokazWynik(tekst)
     }
-    //% block="fajerwerki i diamenty" weight=70
+    //% block="fajerwerki" weight=70
     export function pokaz() {
         pokazNagrode()
+    }
+    //% block="deszcz diamentów $ile" weight=68
+    //% ile.defl=3 ile.min=1 ile.max=5
+    export function diamenty(ile: number) {
+        deszczDiamentow(ile)
     }
     //% block="koniec gry" weight=65
     export function koniec() {

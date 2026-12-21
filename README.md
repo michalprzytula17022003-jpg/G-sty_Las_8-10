@@ -1,6 +1,6 @@
 # Gęsty Las | 8-10 lat
 
-Rozszerzenie dla Minecraft Education i MakeCode w wersji 1.4.1.
+Rozszerzenie dla Minecraft Education i MakeCode w wersji 1.5.0.
 Zawiera jedną kategorię bloczków. Użyj wyłącznie rozszerzenia dla właściwej grupy.
 
 ## Przygotowanie
@@ -29,9 +29,9 @@ player.onChat("graj", function () {
 
 ## Trzy misje
 
-1. Zbuduj obóz i poczekaj na sygnał.
-2. Dodaj obronę i sprawdź licznik zombie.
-3. Uruchom pokaz po wygranej.
+1. Zbuduj obóz i wybierz kolory namiotów.
+2. Dodaj obronę. Rozwiń listę liczby zombie i wybierz **średnio**. Cel zmieni się automatycznie po zmianie poziomu.
+3. Po wygranej uruchom fajerwerki i deszcz diamentów.
 
 <details>
 <summary>Pełne rozwiązanie dla prowadzącego</summary>
@@ -39,14 +39,17 @@ player.onChat("graj", function () {
 ```typescript
 player.onChat("las", function () {
     ognisko.las()
+    ognisko.namioty(KoloryNamiotow.CzerwonyNiebieski)
     ognisko.noc()
 })
 player.onChat("graj", function () {
     ognisko.ogien(9)
-    ognisko.bron(12)
+    ognisko.zombie(IleZombie.Srednio)
+    ognisko.walcz()
     if (ognisko.wygrana()) {
         ognisko.komunikat("BRAWO!")
         ognisko.pokaz()
+        ognisko.diamenty(3)
     } else {
         ognisko.komunikat("SPRÓBUJ ZNOWU")
     }
@@ -58,7 +61,7 @@ player.onChat("graj", function () {
 
 ## Rozgrywka
 
-Wpisz na czacie las. Poczekaj na sygnał, weź miecz i wpisz graj. Walcz lewym przyciskiem. Cel wynosi 12 z 16 zombie w 40 s. Ognisko ma 9 punktów. Trzeba też przeżyć do końca i zachować co najmniej 1 punkt ogniska.
+Wpisz na czacie las. Poczekaj na sygnał, weź miecz i wpisz graj. Walcz lewym przyciskiem. Runda trwa 40 s. Pokonaj 7 z 10 zombie na poziomie mało, 12 z 16 na średnio lub 15 z 20 na dużo. Ognisko ma 9 punktów. Trzeba też przeżyć do końca i zachować co najmniej 1 punkt ogniska.
 Aby przerwać walkę, wpisz stoplas. Po zmianie kodu ponownie zbuduj las.
 
 Po każdej aktualizacji użyj nowego projektu i jeszcze raz dodaj rozszerzenie z linku. Starsze projekty mogą przechowywać poprzednią wersję.
