@@ -1,10 +1,10 @@
-// Gęsty Las | 1.5.0 | Minecraft Education
+// Gęsty Las | 1.6.0 | Minecraft Education
 enum IleZombie {
-    //% block="mało"
+    //% block="mało (1)"
     Malo = 0,
-    //% block="średnio"
+    //% block="średnio (3)"
     Srednio = 1,
-    //% block="dużo"
+    //% block="dużo (5)"
     Duzo = 2
 }
 
@@ -19,21 +19,11 @@ enum KoloryNamiotow {
 
 //% color="#C2185B" weight=99 icon="\uf1bb" block="Gęsty Las"
 namespace ognisko {
-    const faleStarszych = [2, 3, 3, 4, 4]
-    const faleMlodszych = [1, 2, 2, 3]
-    const celStarszych = 12
-    const celMlodszych = 4
     const ogienStarszych = 9
     const ogienMlodszych = 12
-    const odstep = 8
-    let liczebnosc = IleZombie.Srednio
+    let ileFal = 4
+    let naFale = 3
     let spadlyDiamenty = false
-
-    function celDlaFal(latwy: boolean): number {
-        if (liczebnosc == IleZombie.Malo) return latwy ? 2 : 7
-        if (liczebnosc == IleZombie.Duzo) return latwy ? 6 : 15
-        return latwy ? celMlodszych : celStarszych
-    }
     const przeciwnik = "NocnyLas"
     let srodek = player.position()
     let gotowe = false
@@ -42,9 +32,6 @@ namespace ognisko {
     let zginal = false
     let przerwij = false
     let energia = 0
-    let pokonane = 0
-    let celWalki = 0
-    let koniecWalki = 0
     let sprawdzono = false
 
     function xyz(x = 0, y = 0, z = 0) {
@@ -69,6 +56,9 @@ namespace ognisko {
         player.execute("playsound " + nazwa + " @s")
     }
 
+    function odglos(nazwa: string, glosnosc: number, ton: number) {
+        player.execute("playsound " + nazwa + " @s " + xyz(0.5, 1, 0.5) + " " + glosnosc + " " + ton)
+    }
     function doBazy() {
         player.execute("tp @s " + xyz(0, 0, -2) + " facing " + xyz(0, 1, 8))
     }
@@ -123,12 +113,14 @@ namespace ognisko {
         // Cztery geste sektory, miedzy nimi wolne szlaki dla zombie.
         for (let a = -1; a <= 1; a += 2) {
             for (let b = -1; b <= 1; b += 2) {
+                odglos("dig.grass", 0.7, 1 + a * 0.12)
                 for (let x = 5; x <= 17; x += 4) {
                     for (let z = 5; z <= 17; z += 4) {
                         if (x == 5 && z == 5) continue
                         drzewo(a * x, b * z, randint(8, 11))
                     }
                 }
+                odglos("dig.wood", 0.5, 1 + b * 0.14)
                 drzewo(3 * a, 17 * b, 9)
                 drzewo(17 * a, 3 * b, 10)
                 bryla(7 * a, 0, 7 * b, 12 * a, 1, 12 * b, "spruce_leaves")
@@ -173,17 +165,17 @@ namespace ognisko {
         klocek(0, -1, 0, "campfire")
         klocek(0, 0, 0, "glass")
         doBazy()
+        odglos("fire.ignite", 0.75, 1)
         gotowe = true
         napis("Obóz gotowy!", "Wpisz graj")
         dzwiek("note.pling")
         zajete = false
     }
-    function odlicz() {
+    function odlicz(poczatek: number) {
         player.execute("title @s times 0 16 3")
-        const poczatek = zegar()
         for (let i = 3; i > 0; i--) {
-            if (przerwij) return
-            napis("" + i, "Broń ognia! Pokonaj zombie: " + celWalki)
+            if (przerwij || zginal) return
+            napis("" + i, "Przetrwaj minutę!  " + ileFal + " × " + naFale + " zombie")
             dzwiek("note.pling")
             doChwili(poczatek + (4 - i) * 20)
         }
@@ -194,8 +186,8 @@ namespace ognisko {
         const kierunek = nr % 4
         let opis = "Z kilku stron!"
         if (ile == 1) opis = "Szukaj światła na ścieżce"
-        napis("FALA " + (nr + 1), opis)
-        dzwiek("note.pling")
+        napis("FALA " + (nr + 1) + "/" + ileFal, opis)
+        odglos("mob.zombie.say", 0.9, 0.85 + (nr % 3) * 0.12)
         for (let j = 0; j < 4; j++) klocek(x[j], -1, z[j], "dirt")
         for (let i = 0; i < ile; i++) {
             const k = (kierunek + i) % 4
@@ -206,7 +198,7 @@ namespace ognisko {
             const sz = i < 4 ? z[k] : z[k] * 12 / 10
             player.execute("summon zombie " + przeciwnik + " " + xyz(sx, 0, sz))
         }
-        if (latwy && !szybko) player.execute("effect @e[type=zombie,name=" + przeciwnik + "] slowness 9 0 true")
+        if (latwy && !szybko) player.execute("effect @e[type=zombie,name=" + przeciwnik + "] slowness 65 0 true")
     }
     // Jeden test na sekunde. Nawet przy kilku zombie ognisko traci tylko 1 punkt.
     // Ukryty blok pod ogniskiem przekazuje wynik polecenia do MakeCode.
@@ -245,70 +237,92 @@ namespace ognisko {
             napis("Broń obozu!", "Zostań blisko ognia")
         }
     }
+    function uderzenie() {
+        // Czerwony rozprysk i pojedyncza iskra z dymem, bez stawiania lawy.
+        odglos("note.bass", 0.9, 0.62)
+        odglos("random.fizz", 0.5, 1.25)
+        player.execute("particle minecraft:lava_particle " + xyz(0.5, 1.12, 0.5))
+        for (let i = 0; i < 8; i++) {
+            const kat = i * Math.PI / 4
+            const x = 0.5 + Math.round(9 * Math.sin(kat)) / 10
+            const z = 0.5 + Math.round(9 * Math.cos(kat)) / 10
+            player.execute("particle minecraft:redstone_torch_dust_particle " + xyz(x, 1.35 - (i % 2) * 0.65, z))
+        }
+        if (energia == 0) {
+            klocek(0, -1, 0, "coal_block")
+            player.execute("effect @s resistance 0")
+            napis("Ogień zgasł!", "Bez osłony. Walcz dalej!")
+        }
+    }
+
     function obrona(latwy = false) {
-        let fale = faleStarszych
         energia = moc
-        let mrok = 4
+        let mrok = 3
         if (latwy) {
-            fale = faleMlodszych
             energia = ogienMlodszych
             mrok = 2
-        }
-        if (liczebnosc == IleZombie.Malo) {
-            if (latwy) fale = [1, 1, 1, 2]
-            else fale = [1, 2, 2, 2, 3]
-        } else if (liczebnosc == IleZombie.Duzo) {
-            if (latwy) fale = [2, 3, 3, 4]
-            else fale = [2, 3, 4, 5, 6]
         }
         player.execute("gamerule domobspawning false")
         player.execute("gamerule domobloot false")
         player.execute("gamerule doimmediaterespawn true")
         player.execute("difficulty easy")
         if (latwy) {
-            player.execute("effect @s strength 48 1 true")
-            player.execute("effect @s resistance 48 2 true")
+            player.execute("effect @s strength 65 1 true")
+            player.execute("effect @s resistance 65 2 true")
         } else {
-            player.execute("effect @s strength 48 0 true")
-            player.execute("effect @s resistance 48 0 true")
+            player.execute("effect @s strength 65 0 true")
+            player.execute("effect @s resistance 65 0 true")
         }
         zginal = false
         gameplay.setGameMode(SURVIVAL, mobs.target(LOCAL_PLAYER))
-        const startT = zegar()
-        const czas = fale.length * odstep
-        koniecWalki = startT + czas * 20
+        // Pierwsze trzy sekundy minuty to odliczanie. Pierwsza fala w 5. sekundzie od startu zegara.
+        const poczatek = zegar()
+        const koniec = poczatek + 60 * 20
+        const odstep = 60 / ileFal
         runda = true
-        let nastepna = 0
-        let nastepnyMrok = 2
-        let poprzednia = -1
-        while (!zginal && !przerwij && energia > 0) {
-            const s = Math.floor((zegar() - startT) / 20)
-            if (s >= czas) break
-            if (s != poprzednia) {
-                poprzednia = s
+        odlicz(poczatek)
+        let wyslano = 0
+        let nastepna = 5
+        let ostrzezono = false
+        let momentMroku = 61
+        let ostatnia = -1
+        while (!zginal && !przerwij) {
+            const teraz = zegar()
+            if (teraz >= koniec) break
+            const s = Math.floor((teraz - poczatek) / 20)
+            if (s != ostatnia) {
+                ostatnia = s
                 pilnujPolany()
-                if (nastepna < fale.length && s >= nastepna * odstep) {
-                    atak(nastepna, fale[nastepna], latwy)
-                    nastepna += 1
+                if (wyslano < ileFal && !ostrzezono && s >= nastepna - 2 && s < nastepna) {
+                    ostrzezono = true
+                    odglos("note.bass", 0.8, 0.84)
                 }
-                if (s >= nastepnyMrok) {
+                if (wyslano < ileFal && s >= nastepna) {
+                    atak(wyslano, naFale, latwy)
+                    wyslano += 1
+                    momentMroku = s + 2
+                    nastepna = 5 + wyslano * odstep
+                    ostrzezono = false
+                }
+                if (s >= momentMroku) {
                     player.execute("effect @s blindness " + mrok + " 0 true")
-                    nastepnyMrok += odstep
+                    momentMroku = 61
                 }
-                let alarm = ""
-                if (bliskoOgnia()) {
+                let ogien = "§6Ogień: " + energia
+                if (wyslano > 0 && energia > 0 && bliskoOgnia()) {
                     energia -= 1
-                    alarm = "§cATAK!  "
-                    dzwiek("note.bass")
+                    ogien = "§cOgień -1!  " + energia
+                    uderzenie()
                 }
-                let licznik = "§fZombie: " + pokonane + "/" + celWalki
-                if (pokonane >= celWalki) licznik = "§aCel osiągnięty!"
-                player.execute("title @s actionbar " + alarm + "§6Ogień: " + energia + "  " + licznik + "  §fFala " + nastepna + "/" + fale.length + "  " + (czas - s) + " s")
+                if (energia == 0) ogien = "§cBez osłony"
+                let zapowiedz = ""
+                if (wyslano < ileFal) zapowiedz = "  §eAtak za " + (nastepna - s) + " s"
+                player.execute("title @s actionbar " + ogien + "  §fFala " + wyslano + "/" + ileFal + zapowiedz + "  §b" + (60 - s) + " s")
             }
-            loops.pause(100)
+            loops.pause(50)
         }
         runda = false
-        return !zginal && !przerwij && energia > 0 && pokonane >= celWalki
+        return !zginal && !przerwij
     }
     function wybuch(gwiazda = false) {
         player.execute("summon fireworks_rocket " + xyz(0, 1, 7))
@@ -360,12 +374,6 @@ namespace ognisko {
             player.execute("title @s reset")
         }
     })
-    // W rundzie naturalny spawn jest wylaczony. Nie licz sprzatania po grze.
-    mobs.onMobKilled(mobs.monster(MonsterMob.Zombie), function () {
-        if (runda && !zginal && !przerwij && zegar() < koniecWalki) {
-            pokonane += 1
-        }
-    })
     player.onDied(function () {
         if (runda) zginal = true
     })
@@ -376,7 +384,7 @@ namespace ognisko {
     let poRundzie = false
     let bylPokaz = false
 
-    function rozegraj(latwy: boolean, cel: number) {
+    function rozegraj(latwy: boolean) {
         if (zajete) return
         poRundzie = false
         wynik = false
@@ -388,9 +396,7 @@ namespace ognisko {
         }
         zajete = true
         przerwij = false
-        pokonane = 0
         energia = 0
-        celWalki = cel
         przygotuj()
         klocek(0, -1, 0, "campfire")
         doBazy()
@@ -400,8 +406,6 @@ namespace ognisko {
             zajete = false
             return
         }
-        odlicz()
-        doBazy()
         if (!przerwij) wynik = obrona(latwy)
         gameplay.setGameMode(CREATIVE, mobs.target(LOCAL_PLAYER))
         player.execute("effect @s blindness 0")
@@ -415,15 +419,16 @@ namespace ognisko {
         }
         poRundzie = true
         player.execute("title @s times 0 36 4")
-        player.execute("title @s actionbar Ogień: " + energia + "   Zombie: " + pokonane + "/" + celWalki)
-        if (!wynik && energia <= 0) klocek(0, -1, 0, "coal_block")
+        player.execute("title @s actionbar Ogień: " + energia)
+        if (wynik) odglos("random.levelup", 0.8, 1.1)
     }
     function pokazWynik(tekst: string) {
         if (!poRundzie) return
-        let opis = "Pokonane zombie: " + pokonane + "/" + celWalki
-        if (wynik) opis = "Ognisko przetrwało noc!"
-        else if (zginal) opis = "Zombie Cię pokonały"
-        else if (energia <= 0) opis = "Ognisko zgasło"
+        let opis = "Zombie Cię pokonały"
+        if (wynik) {
+            opis = "Minuta za Tobą! Ogień przetrwał."
+            if (energia == 0) opis = "Minuta za Tobą, nawet bez osłony!"
+        }
         napis(tekst, opis)
         doChwili(zegar() + 40)
     }
@@ -476,14 +481,21 @@ namespace ognisko {
     export function ogien(ile: number) {
         if (!zajete) moc = Math.max(1, Math.min(30, Math.floor(ile)))
     }
-    //% block="liczba zombie $ile" weight=87
+    //% block="fale $ile zombie w fali $ilu" weight=88
+    //% ile.min=1 ile.max=6 ile.defl=4 ilu.min=1 ilu.max=6 ilu.defl=3
+    export function fale(ile: number, ilu: number) {
+        if (zajete) return
+        ileFal = Math.max(1, Math.min(6, Math.floor(ile)))
+        naFale = Math.max(1, Math.min(6, Math.floor(ilu)))
+    }
+    //% block="zombie w fali $ile" weight=87
     //% ile.defl=IleZombie.Srednio
     export function zombie(ile: IleZombie) {
-        if (!zajete) liczebnosc = ile
+        if (!zajete) naFale = 1 + 2 * ile
     }
     //% block="broń obozu" weight=85
     export function walcz() {
-        rozegraj(false, celDlaFal(false))
+        rozegraj(false)
     }
     //% block="wygrana?" weight=80
     export function wygrana(): boolean {

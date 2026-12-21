@@ -1,6 +1,6 @@
 # Gęsty Las | 8-10 lat
 
-Rozszerzenie dla Minecraft Education i MakeCode w wersji 1.5.0.
+Rozszerzenie dla Minecraft Education i MakeCode w wersji 1.6.0.
 Zawiera jedną kategorię bloczków. Użyj wyłącznie rozszerzenia dla właściwej grupy.
 
 ## Przygotowanie
@@ -30,7 +30,7 @@ player.onChat("graj", function () {
 ## Trzy misje
 
 1. Zbuduj obóz i wybierz kolory namiotów.
-2. Dodaj obronę. Rozwiń listę liczby zombie i wybierz **średnio**. Cel zmieni się automatycznie po zmianie poziomu.
+2. Ustaw liczbę fal i liczbę zombie w każdej fali. Przeżyj minutę.
 3. Po wygranej uruchom fajerwerki i deszcz diamentów.
 
 <details>
@@ -44,7 +44,7 @@ player.onChat("las", function () {
 })
 player.onChat("graj", function () {
     ognisko.ogien(9)
-    ognisko.zombie(IleZombie.Srednio)
+    ognisko.fale(4, 3)
     ognisko.walcz()
     if (ognisko.wygrana()) {
         ognisko.komunikat("BRAWO!")
@@ -61,7 +61,9 @@ player.onChat("graj", function () {
 
 ## Rozgrywka
 
-Wpisz na czacie las. Poczekaj na sygnał, weź miecz i wpisz graj. Walcz lewym przyciskiem. Runda trwa 40 s. Pokonaj 7 z 10 zombie na poziomie mało, 12 z 16 na średnio lub 15 z 20 na dużo. Ognisko ma 9 punktów. Trzeba też przeżyć do końca i zachować co najmniej 1 punkt ogniska.
+Wpisz na czacie las. Poczekaj na sygnał, weź miecz i wpisz graj. Walcz lewym przyciskiem. Bloczek „fale … zombie w fali …” ma dwa pola od 1 do 6. Na początek proponujemy 4 fale po 3 zombie i 9 punktów ognia. Dodatkowy bloczek „zombie w fali” umieszczony po ustawieniu fal zmienia samą liczbę zombie na 1, 3 lub 5. 
+
+Przeżyj 60 sekund od początku odliczania. Nie ma wymogu pokonania zombie. Pierwsza fala rusza po 5 sekundach. Odstęp między falami to 60 sekund podzielone przez liczbę fal. Słychać szelest przy budowaniu, pomruk przy ataku i syk przy trafieniu. Czerwone iskry oznaczają utratę 1 punktu ognia. Przy zerze znika dodatkowa odporność, ale nadal można wygrać.
 Aby przerwać walkę, wpisz stoplas. Po zmianie kodu ponownie zbuduj las.
 
 Po każdej aktualizacji użyj nowego projektu i jeszcze raz dodaj rozszerzenie z linku. Starsze projekty mogą przechowywać poprzednią wersję.
