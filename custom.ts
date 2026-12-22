@@ -1,13 +1,4 @@
-// Gęsty Las | 1.8.0 | Minecraft Education
-enum IleZombie {
-    //% block="mało (1)"
-    Malo = 0,
-    //% block="średnio (3)"
-    Srednio = 1,
-    //% block="dużo (5)"
-    Duzo = 2
-}
-
+// Gęsty Las | 1.9.0 | Minecraft Education
 enum TempoZombie {
     //% block="wolne"
     Wolne = 0,
@@ -252,7 +243,7 @@ namespace ognisko {
         doBazy()
         odglos("fire.ignite", 0.75, 1)
         gotowe = true
-        napis("Obóz gotowy!", "Użyj miecza lub wpisz graj")
+        napis("Obóz gotowy!", "Weź miecz i wpisz graj")
         dzwiek("note.pling")
         zajete = false
     }
@@ -514,7 +505,7 @@ namespace ognisko {
         bylPokaz = false
         spadlyDiamenty = false
         if (!gotowe) {
-            napis("Najpierw las!", "Użyj kilofa lub wpisz las")
+            napis("Najpierw las!", "Wpisz las na czacie")
             return
         }
         zajete = true
@@ -567,54 +558,36 @@ namespace ognisko {
         poRundzie = false
         koniecGry()
         player.execute("title @s reset")
-        if (zginal) uzupelnijSprzet()
-        player.execute("title @s actionbar Użyj miecza lub wpisz graj")
+        if (zginal) dajMiecz()
+        player.execute("title @s actionbar Wpisz graj na czacie")
         zajete = false
     }
 
     let blokada = false
 
-    //% block="Start" weight=100
-    export function start(handler: () => void) {
-        handler()
-    }
-    //% block="Daj sprzęt" weight=99
-    export function sprzet() {
-        uzupelnijSprzet()
-        dzwiek("note.pling")
-        napis("Sprawdź sprzęt", "E • Kilof i miecz")
-    }
-    function uzupelnijSprzet() {
-        const ktoGra = "@e[type=player,name=\"" + player.name() + "\",hasitem={item="
-        player.execute("give " + ktoGra + "iron_pickaxe,quantity=0}] iron_pickaxe 1")
-        player.execute("give " + ktoGra + "diamond_sword,quantity=0}] diamond_sword 1")
+    function dajMiecz() {
+        const ktoGra = "@e[type=player,name=\"" + player.name() + "\",hasitem={item=diamond_sword,quantity=0}]"
+        player.execute("give " + ktoGra + " diamond_sword 1")
     }
 
-    // Ta sama blokada chroni przed ponownym startem z czatu i z przedmiotu.
-    function wykonaj(handler: () => void) {
-        if (blokada || zajete) return
-        blokada = true
-        handler()
-        // W razie pominięcia bloku końca gry zwolnij blokadę po rundzie.
-        if (poRundzie) sprzataj()
-        blokada = false
-    }
-
-    //% block="Gdy użyję kilofa" weight=95
-    export function kilof(handler: () => void) {
-        player.onItemInteracted(IRON_PICKAXE, function () {
-            wykonaj(handler)
-        })
-        player.onChat("las", function () {
-            wykonaj(handler)
+    //% block="przy poleceniu czatu $komenda" weight=100
+    //% komenda.defl="las"
+    export function naCzacie(komenda: string, handler: () => void) {
+        player.onChat(komenda, function () {
+            if (blokada || zajete) return
+            blokada = true
+            handler()
+            // Zakończ rundę także wtedy, gdy uczeń odłączył blok końcowy.
+            if (poRundzie) sprzataj()
+            blokada = false
         })
     }
 
     //% block="zbuduj las" weight=90
     export function las() {
         if (zajete) return
-        if (!blokada) uzupelnijSprzet()
         budujLas()
+        dajMiecz()
     }
     //% block="kolory namiotów $kolory" weight=89
     //% kolory.defl=KoloryNamiotow.CzerwonyNiebieski
@@ -638,16 +611,6 @@ namespace ognisko {
         else napis("Dodaj las", "Wstaw zbuduj las nad ustaw noc")
     }
 
-    //% block="Gdy użyję miecza" weight=80
-    export function miecz(handler: () => void) {
-        player.onItemInteracted(DIAMOND_SWORD, function () {
-            wykonaj(handler)
-        })
-        player.onChat("graj", function () {
-            wykonaj(handler)
-        })
-    }
-
     //% block="ustaw ogień na $ile" weight=79
     //% ile.defl=9 ile.min=1 ile.max=30
     export function ogien(ile: number) {
@@ -660,11 +623,6 @@ namespace ognisko {
         ileFal = Math.max(1, Math.min(6, Math.floor(ile)))
         naFale = Math.max(1, Math.min(6, Math.floor(ilu)))
     }
-    //% block="zombie w fali $ile" weight=77
-    //% ile.defl=IleZombie.Srednio
-    export function zombie(ile: IleZombie) {
-        if (!zajete) naFale = 1 + 2 * ile
-    }
     //% block="tempo zombie $jak" weight=76
     //% jak.defl=TempoZombie.Zwykle
     export function tempo(jak: TempoZombie) {
@@ -675,10 +633,6 @@ namespace ognisko {
         rozegraj(false)
     }
 
-    // Starszy kod JavaScript wywoływał walcz().
-    export function walcz() {
-        graj()
-    }
     //% block="wygrana?" weight=74
     export function wygrana(): boolean {
         return poRundzie && wynik

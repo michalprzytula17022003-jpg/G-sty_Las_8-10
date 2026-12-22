@@ -1,27 +1,38 @@
 # Gęsty Las | 8–10 lat
 
-Minecraft Education • MakeCode • wersja 1.8.0. Wszystkie bloczki rozszerzenia mają polskie nazwy i są w jednej zakładce **Gęsty Las**. Gotowy warunek „jeśli … w przeciwnym razie” jest w kodzie startowym.
+Minecraft Education • MakeCode • wersja 1.9.0
+
+Obroń obóz przez minutę. Do sterowania służą polecenia czatu. Walcz diamentowym mieczem, używając lewego przycisku myszy.
 
 ## Przygotowanie
 
-Przygotuj dla każdego gracza osobny pusty, płaski świat z włączonymi komendami. Las nadpisuje obszar 41 × 41 bloków, ustawia reguły świata, punkt odrodzenia i poziom trudności. Stań na ziemi w trybie kreatywnym.
-
-Wybierz **Nowy projekt → Rozszerzenia** i wklej tylko adres dla tej grupy. Po zmianie wersji utwórz nowy projekt, bo stary może zachować poprzednią wersję.
+1. Przygotuj osobny, pusty, płaski świat z włączonymi komendami. Stań na ziemi w trybie kreatywnym. Mapa zastępuje obszar 41 × 41 bloków, ustawia poziom trudności, reguły świata i punkt odrodzenia.
+2. W MakeCode wybierz **Nowy projekt → Rozszerzenia** i wklej poniższy adres. Jeśli masz starszą wersję, użyj nowego projektu i nowego kodu startowego.
+3. Do zajęć wklej kod startowy do JavaScript i wróć do Bloków. Do sprawdzenia całej gry użyj pełnego rozwiązania w osobnym projekcie.
 
 `https://github.com/michalprzytula17022003-jpg/G-sty_Las_8-10`
 
+## Sterowanie
+
+Po uruchomieniu programu naciśnij **T**, wpisz jedno słowo bez ukośnika i zatwierdź klawiszem **Enter**.
+
+| Polecenie | Co się wydarzy |
+| --- | --- |
+| `las` | Po misji 1 powstaje obóz i dostajesz diamentowy miecz, jeśli jeszcze go nie masz. Poczekaj na sygnał. |
+| `graj` | Po misji 2 rusza odliczanie. Przeżyj 60 sekund. Wpisz ponownie, żeby zagrać na tej samej mapie. |
+| `stoplas` | Przerywa rundę i przywraca tryb kreatywny. |
+
+Po ponownym uruchomieniu kodu wpisz `las` jeszcze raz. Zwykłe użycie przedmiotu nie uruchamia gry.
+
 ## Kod startowy
 
-Wklej ten kod w widoku JavaScript i wróć do Bloków. W tej wersji dzieci dobudowują grę w trzech misjach. Do próby całej gry użyj pełnego rozwiązania poniżej.
+Oba zdarzenia są gotowe. W zakładce **Gęsty Las** znajdziesz jeden bloczek **przy poleceniu czatu**. W projekcie używamy go dwa razy, z różnymi słowami. Warunek „jeśli … w przeciwnym razie” jest już w kodzie startowym.
 
 ```typescript
-ognisko.start(function () {
-    ognisko.sprzet()
-})
-ognisko.kilof(function () {
+ognisko.naCzacie("las", function () {
     ognisko.noc()
 })
-ognisko.miecz(function () {
+ognisko.naCzacie("graj", function () {
     ognisko.ogien(9)
     if (ognisko.wygrana()) {
         ognisko.komunikat("BRAWO!")
@@ -32,31 +43,24 @@ ognisko.miecz(function () {
 })
 ```
 
-Po uruchomieniu **Start → Daj sprzęt** wydaje żelazny kilof i diamentowy miecz, jeśli brakuje ich w ekwipunku. Sprawdź plecak klawiszem **E**. Bloczek **Gdy użyję kilofa** działa też po wpisaniu na czacie `las`. Bloczek **Gdy użyję miecza** odpowiada komendzie `graj`. Używaj przedmiotów prawym przyciskiem w powietrze. Walcz lewym przyciskiem. Komendy wpisuj bez ukośnika.
-
 ## Trzy misje
 
-1. W „Gdy użyję kilofa” wstaw „zbuduj las” i „kolory namiotów” nad „ustaw noc”.
-2. W „Gdy użyję miecza” wstaw kolejno „fale 4 zombie w fali 3”, „tempo zombie zwykłe” i „Graj przez 60 sekund”. Wepnij je pomiędzy „ustaw ogień na 9” a „jeśli”. Obie liczby ataku można zmieniać od 1 do 6.
+1. W poleceniu **las** wstaw „zbuduj las” i „kolory namiotów” nad „ustaw noc”. Uruchom program i wpisz `las`. Sprawdź namioty, świece i świetliki.
+2. W poleceniu **graj** wstaw „fale 4 zombie w fali 3”, „tempo zombie zwykłe” i „Graj przez 60 sekund” między „ustaw ogień na 9” a „jeśli”. Uruchom program, wpisz `las`, a po sygnale `graj`. Obie liczby w bloczku fal można ustawiać od 1 do 6.
 3. W części „jeśli wygrana?” dopnij „fajerwerki” i „deszcz diamentów 3” pod „BRAWO!”. Zostaw „koniec gry” pod całym warunkiem.
 
-★ Zmień napis po wygranej albo wybierz wolne tempo. Opcjonalny bloczek „zombie w fali” umieszczony po „fale” zastępuje drugą liczbę wybraną z listy (1, 3 lub 5).
-
-Po każdym uruchomieniu kodu zbuduj las ponownie.
+★ Zmień 4 fale po 3 zombie na 6 fal po 2. Łącznie przyjdzie 12 zombie. Kiedy łatwiej obronić obóz?
 
 <details>
 <summary>Pełne rozwiązanie dla prowadzącego</summary>
 
 ```typescript
-ognisko.start(function () {
-    ognisko.sprzet()
-})
-ognisko.kilof(function () {
+ognisko.naCzacie("las", function () {
     ognisko.las()
     ognisko.namioty(KoloryNamiotow.CzerwonyNiebieski)
     ognisko.noc()
 })
-ognisko.miecz(function () {
+ognisko.naCzacie("graj", function () {
     ognisko.ogien(9)
     ognisko.fale(4, 3)
     ognisko.tempo(TempoZombie.Zwykle)
@@ -76,9 +80,9 @@ ognisko.miecz(function () {
 
 ## Światła i ochrona obozu
 
-Budowanie lasu automatycznie rozstawia 28 zapalonych świec w 10 miejscach i sadzi 8 skupisk po 3 krzewy świetlikowe. Po zmroku wypatruj świetlików wśród drzew. Podczas walki przelatują też nad polaną. Żaden dodatkowy bloczek ani pakiet nie jest potrzebny.
+Mapa ma ten sam układ i kolejność budowania jak w grupie 5–7. Przy każdej budowie gra losuje wysokości drzew. Budowanie lasu automatycznie rozstawia 28 zapalonych świec w 10 miejscach i sadzi 8 skupisk po 3 krzewy świetlikowe. Po zmroku wypatruj świetlików wśród drzew. Podczas walki przelatują też nad polaną. Żaden dodatkowy bloczek ani pakiet nie jest potrzebny.
 
-Od początku odliczania działa tryb przygodowy. Dzieci mogą walczyć mieczem, a zwykłym kilofem nie rozbiją obozu. Po wygranej, przegranej lub poleceniu `stoplas` gra przywraca tryb kreatywny.
+Od początku odliczania działa tryb przygodowy. Dzieci mogą walczyć mieczem, a bloki obozu są chronione. Po wygranej, przegranej lub poleceniu `stoplas` gra przywraca tryb kreatywny.
 
 ## Nocne dźwięki
 
