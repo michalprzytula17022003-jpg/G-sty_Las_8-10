@@ -1,6 +1,6 @@
 {
     "name": "gesty-las-8-10",
-    "version": "1.9.0",
+    "version": "1.9.1",
     "description": "Gęsty Las | Minecraft Education | 8-10 lat",
     "dependencies": {
         "core": "*",

@@ -1,6 +1,6 @@
 # Gęsty Las | 8–10 lat
 
-Minecraft Education • MakeCode • wersja 1.9.0
+Minecraft Education • MakeCode • wersja 1.9.1
 
 Obroń obóz przez minutę. Do sterowania służą polecenia czatu. Walcz diamentowym mieczem, używając lewego przycisku myszy.
 
@@ -42,6 +42,10 @@ ognisko.naCzacie("graj", function () {
     ognisko.koniec()
 })
 ```
+
+## Kolory namiotów
+
+W zdarzeniu **przy poleceniu czatu `las`** wstaw **kolory namiotów** przed lub po bloczku **zbuduj las**. Wybierz na próbę **żółty i zielony**. Kliknij **Kompiluj**, wróć do gry i wpisz `las` na czacie. Po budowie zobaczysz oba namioty przed sobą. Samo rozpoczęcie walki zachowuje kolory z ostatniej budowy.
 
 ## Trzy misje
 

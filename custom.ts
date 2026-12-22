@@ -1,4 +1,4 @@
-// Gęsty Las | 1.9.0 | Minecraft Education
+// Gęsty Las | 1.9.1 | Minecraft Education
 enum TempoZombie {
     //% block="wolne"
     Wolne = 0,
@@ -137,7 +137,42 @@ namespace ognisko {
         bryla(x, 0, z, x, h, z, "spruce_log")
         klocek(x, h + 1, z, "spruce_leaves")
     }
-    function namiot(x = 0, kolor = "red_wool") {
+    let wybraneKolory = KoloryNamiotow.CzerwonyNiebieski
+    let budowaLasu = false
+    let zmianaKoloru = false
+    let nocPoBudowie = false
+
+    // Najpierw zbierz ustawienia ze zdarzenia. Wybór działa po obu stronach bloczka Las.
+    function zastosujPlan() {
+        if (zajete) return
+        if (budowaLasu) {
+            budowaLasu = false
+            zmianaKoloru = false
+            budujLas()
+            dajMiecz()
+        } else if (zmianaKoloru && gotowe) {
+            zajete = true
+            zmianaKoloru = false
+            rozstawNamioty()
+            zajete = false
+        }
+    }
+
+    function rozstawNamioty() {
+        const kolory = wybraneKolory
+        if (kolory == KoloryNamiotow.ZoltyZielony) {
+            namiot(-5, "yellow_wool")
+            namiot(5, "lime_wool")
+        } else if (kolory == KoloryNamiotow.FioletowyPomaranczowy) {
+            namiot(-5, "purple_wool")
+            namiot(5, "orange_wool")
+        } else {
+            namiot(-5, "red_wool")
+            namiot(5, "blue_wool")
+        }
+    }
+
+    function namiot(x: number, kolor: string) {
         for (let i = 0; i < 3; i++) {
             bryla(x - 2 + i, i, -6, x - 2 + i, i, -4, kolor)
             if (i < 2) bryla(x + 2 - i, i, -6, x + 2 - i, i, -4, kolor)
@@ -234,13 +269,15 @@ namespace ognisko {
             klocek(0, -1, 3 * i, "glowstone")
             klocek(3 * i, -1, 0, "glowstone")
         }
-        namiot(-5, "red_wool")
-        namiot(5, "blue_wool")
+        rozstawNamioty()
         swiatlaLasu()
         klocek(0, -2, 0, "stone")
         klocek(0, -1, 0, "campfire")
         klocek(0, 0, 0, "glass")
-        doBazy()
+        if (nocPoBudowie) player.execute("time set midnight")
+        nocPoBudowie = false
+        // Po budowie pokaż oba namioty. Na start walki wracamy pod ognisko.
+        player.execute("tp @s " + xyz(0, 0, 3) + " facing " + xyz(0, 1, -5))
         odglos("fire.ignite", 0.75, 1)
         gotowe = true
         napis("Obóz gotowy!", "Weź miecz i wpisz graj")
@@ -499,6 +536,7 @@ namespace ognisko {
     let bylPokaz = false
 
     function rozegraj(latwy: boolean) {
+        zastosujPlan()
         if (zajete) return
         poRundzie = false
         wynik = false
@@ -577,6 +615,7 @@ namespace ognisko {
             if (blokada || zajete) return
             blokada = true
             handler()
+            zastosujPlan()
             // Zakończ rundę także wtedy, gdy uczeń odłączył blok końcowy.
             if (poRundzie) sprzataj()
             blokada = false
@@ -586,28 +625,22 @@ namespace ognisko {
     //% block="zbuduj las" weight=90
     export function las() {
         if (zajete) return
-        budujLas()
-        dajMiecz()
+        budowaLasu = true
+        if (!blokada) zastosujPlan()
     }
     //% block="kolory namiotów $kolory" weight=89
     //% kolory.defl=KoloryNamiotow.CzerwonyNiebieski
     export function namioty(kolory: KoloryNamiotow) {
-        if (!gotowe || zajete) return
-        if (kolory == KoloryNamiotow.ZoltyZielony) {
-            namiot(-5, "yellow_wool")
-            namiot(5, "lime_wool")
-        } else if (kolory == KoloryNamiotow.FioletowyPomaranczowy) {
-            namiot(-5, "purple_wool")
-            namiot(5, "orange_wool")
-        } else {
-            namiot(-5, "red_wool")
-            namiot(5, "blue_wool")
-        }
+        if (zajete) return
+        wybraneKolory = kolory
+        zmianaKoloru = true
+        if (!blokada) zastosujPlan()
     }
     //% block="ustaw noc" weight=85
     export function noc() {
         if (zajete) return
-        if (gotowe) player.execute("time set midnight")
+        if (budowaLasu) nocPoBudowie = true
+        else if (gotowe) player.execute("time set midnight")
         else napis("Dodaj las", "Wstaw zbuduj las nad ustaw noc")
     }
 
