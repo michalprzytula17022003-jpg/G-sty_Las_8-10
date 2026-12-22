@@ -1,4 +1,4 @@
-// Gęsty Las | 1.6.0 | Minecraft Education
+// Gęsty Las | 1.7.0 | Minecraft Education
 enum IleZombie {
     //% block="mało (1)"
     Malo = 0,
@@ -6,6 +6,13 @@ enum IleZombie {
     Srednio = 1,
     //% block="dużo (5)"
     Duzo = 2
+}
+
+enum TempoZombie {
+    //% block="wolne"
+    Wolne = 0,
+    //% block="zwykłe"
+    Zwykle = 1
 }
 
 enum KoloryNamiotow {
@@ -59,6 +66,45 @@ namespace ognisko {
     function odglos(nazwa: string, glosnosc: number, ton: number) {
         player.execute("playsound " + nazwa + " @s " + xyz(0.5, 1, 0.5) + " " + glosnosc + " " + ton)
     }
+    // Domyślnie wystarczają dźwięki z Minecraft Education.
+    // Opcjonalny pakiet ma własną, minutową ścieżkę bez podmiany dźwięków gry.
+    const wiatr = "block.dry_grass.ambient.attached"
+    const owady = "block.firefly_bush.ambient"
+    const flet = "note.flute"
+    const nagranie = "gestylas.noc"
+    let zPaczka = false
+
+    player.onChat("sowy", function () {
+        if (zajete || runda) return
+        zPaczka = !zPaczka
+        if (zPaczka) napis("Sowy", "Potrzebny pakiet Gęsty Las – Noc")
+        else napis("Noc", "Dźwięki z gry")
+    })
+
+    function lasGra(co: string, strona: number, sila: number, ton: number) {
+        const miejsce = xyz(0.5 + strona * 4, 3, 0.5 + strona * 2)
+        player.execute("playsound " + co + " @s " + miejsce + " " + sila + " " + ton)
+    }
+
+    function poczatekNocy(latwy: boolean) {
+        if (zPaczka) {
+            odglos(nagranie, latwy ? 0.7 : 0.85, 1)
+        } else {
+            lasGra(wiatr, 1, latwy ? 0.27 : 0.34, 0.9)
+            lasGra(owady, -1, 0.26, 0.94)
+        }
+    }
+
+    function koniecNocy() {
+        if (zPaczka) {
+            player.execute("stopsound @s " + nagranie)
+        } else {
+            player.execute("stopsound @s " + wiatr)
+            player.execute("stopsound @s " + owady)
+            player.execute("stopsound @s " + flet)
+        }
+    }
+
     function doBazy() {
         player.execute("tp @s " + xyz(0, 0, -2) + " facing " + xyz(0, 1, 8))
     }
@@ -167,7 +213,7 @@ namespace ognisko {
         doBazy()
         odglos("fire.ignite", 0.75, 1)
         gotowe = true
-        napis("Obóz gotowy!", "Wpisz graj")
+        napis("Obóz gotowy!", "Użyj miecza lub wpisz graj")
         dzwiek("note.pling")
         zajete = false
     }
@@ -177,7 +223,8 @@ namespace ognisko {
             if (przerwij || zginal) return
             napis("" + i, "Przetrwaj minutę!  " + ileFal + " × " + naFale + " zombie")
             dzwiek("note.pling")
-            doChwili(poczatek + (4 - i) * 20)
+            const doKiedy = poczatek + (4 - i) * 20
+            while (!zginal && !przerwij && zegar() < doKiedy) loops.pause(50)
         }
     }
     function atak(nr = 0, ile = 1, latwy = false) {
@@ -198,7 +245,7 @@ namespace ognisko {
             const sz = i < 4 ? z[k] : z[k] * 12 / 10
             player.execute("summon zombie " + przeciwnik + " " + xyz(sx, 0, sz))
         }
-        if (latwy && !szybko) player.execute("effect @e[type=zombie,name=" + przeciwnik + "] slowness 65 0 true")
+        if (!szybko) player.execute("effect @e[type=zombie,name=" + przeciwnik + "] slowness 65 0 true")
     }
     // Jeden test na sekunde. Nawet przy kilku zombie ognisko traci tylko 1 punkt.
     // Ukryty blok pod ogniskiem przekazuje wynik polecenia do MakeCode.
@@ -280,15 +327,47 @@ namespace ognisko {
         const koniec = poczatek + 60 * 20
         const odstep = 60 / ileFal
         runda = true
+        poczatekNocy(latwy)
         odlicz(poczatek)
         let wyslano = 0
         let nastepna = 5
         let ostrzezono = false
         let momentMroku = 61
+        // Wszystkie terminy liczymy w tickach od początku tej rundy.
+        let podmuch = 150
+        let cykanie = 120
+        let sowa = latwy ? 200 : 165
+        let odpowiedz = -1
+        let strona = -1
+        let kierunekWiatru = -1
         let ostatnia = -1
         while (!zginal && !przerwij) {
             const teraz = zegar()
             if (teraz >= koniec) break
+            if (!zPaczka) {
+                const czas = teraz - poczatek
+                if (czas >= podmuch) {
+                    lasGra(wiatr, kierunekWiatru, latwy ? 0.27 : 0.34, kierunekWiatru == 1 ? 0.94 : 0.82)
+                    kierunekWiatru = -kierunekWiatru
+                    podmuch = czas + 150
+                }
+                if (czas >= cykanie) {
+                    lasGra(owady, -kierunekWiatru, 0.24, kierunekWiatru == 1 ? 0.97 : 1.04)
+                    cykanie = czas + 120
+                }
+                // Para pohukiwań. Nie zagłuszaj pomruku ani ostrzeżenia o fali.
+                const doAtaku = nastepna * 20 - czas
+                if (czas >= sowa && czas < 1160 && (momentMroku == 61 || czas >= (momentMroku - 1) * 20) && (wyslano >= ileFal || doAtaku > 70)) {
+                    lasGra(flet, strona, latwy ? 0.33 : 0.39, strona == 1 ? 0.62 : 0.57)
+                    odpowiedz = czas + 15
+                    sowa = czas + (latwy ? 395 : 300)
+                }
+                if (odpowiedz >= 0 && czas >= odpowiedz) {
+                    if (czas - odpowiedz < 8) lasGra(flet, strona, 0.29, strona == 1 ? 0.52 : 0.49)
+                    odpowiedz = -1
+                    strona = -strona
+                }
+            }
             const s = Math.floor((teraz - poczatek) / 20)
             if (s != ostatnia) {
                 ostatnia = s
@@ -322,6 +401,7 @@ namespace ognisko {
             loops.pause(50)
         }
         runda = false
+        koniecNocy()
         return !zginal && !przerwij
     }
     function wybuch(gwiazda = false) {
@@ -378,7 +458,7 @@ namespace ognisko {
         if (runda) zginal = true
     })
 
-    let szybko = false
+    let szybko = true
     let moc = ogienStarszych
     let wynik = false
     let poRundzie = false
@@ -391,7 +471,7 @@ namespace ognisko {
         bylPokaz = false
         spadlyDiamenty = false
         if (!gotowe) {
-            napis("Najpierw las!", "Wpisz las")
+            napis("Najpierw las!", "Użyj kilofa lub wpisz las")
             return
         }
         zajete = true
@@ -444,15 +524,53 @@ namespace ognisko {
         poRundzie = false
         koniecGry()
         player.execute("title @s reset")
-        player.execute("title @s actionbar Wpisz graj")
+        if (zginal) uzupelnijSprzet()
+        player.execute("title @s actionbar Użyj miecza lub wpisz graj")
         zajete = false
     }
 
-    //% block="zbuduj las" weight=100
+    let blokada = false
+
+    //% block="Start" weight=100
+    export function start(handler: () => void) {
+        handler()
+    }
+    //% block="Daj sprzęt" weight=99
+    export function sprzet() {
+        uzupelnijSprzet()
+        dzwiek("note.pling")
+        napis("Sprawdź sprzęt", "E • Kilof i miecz")
+    }
+    function uzupelnijSprzet() {
+        const ktoGra = "@e[type=player,name=\"" + player.name() + "\",hasitem={item="
+        player.execute("give " + ktoGra + "iron_pickaxe,quantity=0}] iron_pickaxe 1")
+        player.execute("give " + ktoGra + "diamond_sword,quantity=0}] diamond_sword 1")
+    }
+
+    // Ta sama blokada chroni przed ponownym startem z czatu i z przedmiotu.
+    function wykonaj(handler: () => void) {
+        if (blokada || zajete) return
+        blokada = true
+        handler()
+        // W razie pominięcia bloku końca gry zwolnij blokadę po rundzie.
+        if (poRundzie) sprzataj()
+        blokada = false
+    }
+
+    //% block="Gdy użyję kilofa" weight=95
+    export function kilof(handler: () => void) {
+        player.onItemInteracted(IRON_PICKAXE, function () {
+            wykonaj(handler)
+        })
+        player.onChat("las", function () {
+            wykonaj(handler)
+        })
+    }
+
+    //% block="zbuduj las" weight=90
     export function las() {
         if (zajete) return
-        const ktoGra = "@e[type=player,name=\"" + player.name() + "\",hasitem={item="
-        player.execute("give " + ktoGra + "diamond_sword,quantity=0}] diamond_sword 1")
+        if (!blokada) uzupelnijSprzet()
         budujLas()
     }
     //% block="kolory namiotów $kolory" weight=89
@@ -470,38 +588,59 @@ namespace ognisko {
             namiot(5, "blue_wool")
         }
     }
-    //% block="ustaw noc" weight=95
+    //% block="ustaw noc" weight=85
     export function noc() {
         if (zajete) return
         if (gotowe) player.execute("time set midnight")
         else napis("Dodaj las", "Wstaw zbuduj las nad ustaw noc")
     }
-    //% block="ustaw ogień na $ile" weight=90
+
+    //% block="Gdy użyję miecza" weight=80
+    export function miecz(handler: () => void) {
+        player.onItemInteracted(DIAMOND_SWORD, function () {
+            wykonaj(handler)
+        })
+        player.onChat("graj", function () {
+            wykonaj(handler)
+        })
+    }
+
+    //% block="ustaw ogień na $ile" weight=79
     //% ile.defl=9 ile.min=1 ile.max=30
     export function ogien(ile: number) {
         if (!zajete) moc = Math.max(1, Math.min(30, Math.floor(ile)))
     }
-    //% block="fale $ile zombie w fali $ilu" weight=88
+    //% block="fale $ile zombie w fali $ilu" weight=78
     //% ile.min=1 ile.max=6 ile.defl=4 ilu.min=1 ilu.max=6 ilu.defl=3
     export function fale(ile: number, ilu: number) {
         if (zajete) return
         ileFal = Math.max(1, Math.min(6, Math.floor(ile)))
         naFale = Math.max(1, Math.min(6, Math.floor(ilu)))
     }
-    //% block="zombie w fali $ile" weight=87
+    //% block="zombie w fali $ile" weight=77
     //% ile.defl=IleZombie.Srednio
     export function zombie(ile: IleZombie) {
         if (!zajete) naFale = 1 + 2 * ile
     }
-    //% block="broń obozu" weight=85
-    export function walcz() {
+    //% block="tempo zombie $jak" weight=76
+    //% jak.defl=TempoZombie.Zwykle
+    export function tempo(jak: TempoZombie) {
+        if (!zajete) szybko = jak == TempoZombie.Zwykle
+    }
+    //% block="Graj przez 60 sekund" weight=75
+    export function graj() {
         rozegraj(false)
     }
-    //% block="wygrana?" weight=80
+
+    // Starszy kod JavaScript wywoływał walcz().
+    export function walcz() {
+        graj()
+    }
+    //% block="wygrana?" weight=74
     export function wygrana(): boolean {
         return poRundzie && wynik
     }
-    //% block="napis $tekst" weight=75
+    //% block="napis $tekst" weight=73
     //% tekst.defl="BRAWO!"
     export function komunikat(tekst: string) {
         pokazWynik(tekst)
@@ -520,4 +659,3 @@ namespace ognisko {
         sprzataj()
     }
 }
-

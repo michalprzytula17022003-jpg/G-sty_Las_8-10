@@ -1,23 +1,28 @@
-# Gęsty Las | 8-10 lat
+# Gęsty Las | 8–10 lat
 
-Rozszerzenie dla Minecraft Education i MakeCode w wersji 1.6.0.
-Zawiera jedną kategorię bloczków. Użyj wyłącznie rozszerzenia dla właściwej grupy.
+Minecraft Education • MakeCode • wersja 1.7.0. Wszystkie bloczki rozszerzenia mają polskie nazwy i są w jednej zakładce **Gęsty Las**. Gotowy warunek „jeśli … w przeciwnym razie” jest w kodzie startowym.
 
 ## Przygotowanie
 
-Wybierz osobny, pusty, płaski świat z włączonymi komendami. Las nadpisuje 41 × 41 bloków, a gra ustawia reguły świata, punkt odrodzenia i poziom trudności.
-Wybierz **Nowy projekt → Rozszerzenia** i wklej link do gry dla grupy 8-10 lat.
+Przygotuj dla każdego gracza osobny pusty, płaski świat z włączonymi komendami. Las nadpisuje obszar 41 × 41 bloków, ustawia reguły świata, punkt odrodzenia i poziom trudności. Stań na ziemi w trybie kreatywnym.
+
+Wybierz **Nowy projekt → Rozszerzenia** i wklej tylko adres dla tej grupy. Po zmianie wersji utwórz nowy projekt, bo stary może zachować poprzednią wersję.
 
 `https://github.com/michalprzytula17022003-jpg/G-sty_Las_8-10`
 
 ## Kod startowy
-Przełącz na JavaScript, wklej poniższy kod startowy i wróć do Bloków.
+
+Wklej ten kod w widoku JavaScript i wróć do Bloków. W tej wersji dzieci dobudowują grę w trzech misjach. Do próby całej gry użyj pełnego rozwiązania poniżej.
 
 ```typescript
-player.onChat("las", function () {
+ognisko.start(function () {
+    ognisko.sprzet()
+})
+ognisko.kilof(function () {
     ognisko.noc()
 })
-player.onChat("graj", function () {
+ognisko.miecz(function () {
+    ognisko.ogien(9)
     if (ognisko.wygrana()) {
         ognisko.komunikat("BRAWO!")
     } else {
@@ -27,25 +32,35 @@ player.onChat("graj", function () {
 })
 ```
 
+Po uruchomieniu **Start → Daj sprzęt** wydaje żelazny kilof i diamentowy miecz, jeśli brakuje ich w ekwipunku. Sprawdź plecak klawiszem **E**. Bloczek **Gdy użyję kilofa** działa też po wpisaniu na czacie `las`. Bloczek **Gdy użyję miecza** odpowiada komendzie `graj`. Używaj przedmiotów prawym przyciskiem w powietrze. Walcz lewym przyciskiem. Komendy wpisuj bez ukośnika.
+
 ## Trzy misje
 
-1. Zbuduj obóz i wybierz kolory namiotów.
-2. Ustaw liczbę fal i liczbę zombie w każdej fali. Przeżyj minutę.
-3. Po wygranej uruchom fajerwerki i deszcz diamentów.
+1. W „Gdy użyję kilofa” wstaw „zbuduj las” i „kolory namiotów” nad „ustaw noc”.
+2. W „Gdy użyję miecza” wstaw kolejno „fale 4 zombie w fali 3”, „tempo zombie zwykłe” i „Graj przez 60 sekund”. Wepnij je pomiędzy „ustaw ogień na 9” a „jeśli”. Obie liczby ataku można zmieniać od 1 do 6.
+3. W części „jeśli wygrana?” dopnij „fajerwerki” i „deszcz diamentów 3” pod „BRAWO!”. Zostaw „koniec gry” pod całym warunkiem.
+
+★ Zmień napis po wygranej albo wybierz wolne tempo. Opcjonalny bloczek „zombie w fali” umieszczony po „fale” zastępuje drugą liczbę wybraną z listy (1, 3 lub 5).
+
+Po każdym uruchomieniu kodu zbuduj las ponownie.
 
 <details>
 <summary>Pełne rozwiązanie dla prowadzącego</summary>
 
 ```typescript
-player.onChat("las", function () {
+ognisko.start(function () {
+    ognisko.sprzet()
+})
+ognisko.kilof(function () {
     ognisko.las()
     ognisko.namioty(KoloryNamiotow.CzerwonyNiebieski)
     ognisko.noc()
 })
-player.onChat("graj", function () {
+ognisko.miecz(function () {
     ognisko.ogien(9)
     ognisko.fale(4, 3)
-    ognisko.walcz()
+    ognisko.tempo(TempoZombie.Zwykle)
+    ognisko.graj()
     if (ognisko.wygrana()) {
         ognisko.komunikat("BRAWO!")
         ognisko.pokaz()
@@ -59,11 +74,14 @@ player.onChat("graj", function () {
 
 </details>
 
-## Rozgrywka
+## Nocne dźwięki
 
-Wpisz na czacie las. Poczekaj na sygnał, weź miecz i wpisz graj. Walcz lewym przyciskiem. Bloczek „fale … zombie w fali …” ma dwa pola od 1 do 6. Na początek proponujemy 4 fale po 3 zombie i 9 punktów ognia. Dodatkowy bloczek „zombie w fali” umieszczony po ustawieniu fal zmienia samą liczbę zombie na 1, 3 lub 5. 
+Od odliczania do końca rundy słychać wiatr, nocne owady i pohukiwanie imitowane niskimi dźwiękami fletu. Wszystko uruchamia się automatycznie. Wystarczy samo rozszerzenie. Dźwięki tła milkną po 60 sekundach, śmierci gracza lub komendzie `stoplas`.
 
-Przeżyj 60 sekund od początku odliczania. Nie ma wymogu pokonania zombie. Pierwsza fala rusza po 5 sekundach. Odstęp między falami to 60 sekund podzielone przez liczbę fal. Słychać szelest przy budowaniu, pomruk przy ataku i syk przy trafieniu. Czerwone iskry oznaczają utratę 1 punktu ognia. Przy zerze znika dodatkowa odporność, ale nadal można wygrać.
-Aby przerwać walkę, wpisz stoplas. Po zmianie kodu ponownie zbuduj las.
+Opcjonalnie prowadzący może użyć pliku `Gesty-Las-Noc.mcpack` z materiałów do zajęć. Otwórz go w Minecraft Education i aktywuj „Gęsty Las – Noc” w pakietach zasobów świata. Po uruchomieniu kodu, przed rundą, wpisz raz na czacie `sowy`. Gra odtworzy specjalnie przygotowaną ścieżkę z szumem drzew, świerszczami i syntezowanymi głosami sów. Wpisz `sowy` ponownie, żeby wrócić do zwykłych dźwięków. Po ponownym uruchomieniu kodu znów działa domyślne tło. Bez pakietu pomiń tę komendę.
 
-Po każdej aktualizacji użyj nowego projektu i jeszcze raz dodaj rozszerzenie z linku. Starsze projekty mogą przechowywać poprzednią wersję.
+## Zasady
+
+Przeżyj 60 sekund razem z odliczaniem. Pierwsza fala rusza po 5 s. Pomruk ostrzega o zombie. Syk i czerwone iskry oznaczają stratę punktu ognia. Gdy ogień zgaśnie, tracisz dodatkową odporność. Nadal możesz wygrać bez pokonania żadnego zombie.
+
+Jeśli coś nie działa, otwórz czat klawiszem T i zrób zrzut komunikatu.
