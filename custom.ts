@@ -1,4 +1,4 @@
-// Gęsty Las | 1.7.0 | Minecraft Education
+// Gęsty Las | 1.8.0 | Minecraft Education
 enum IleZombie {
     //% block="mało (1)"
     Malo = 0,
@@ -155,6 +155,44 @@ namespace ognisko {
         klocek(x, 0, -6, "glowstone")
     }
 
+    // W stanie "candles" liczą się tylko świece oprócz pierwszej.
+    function swiece(x: number, z: number, ile: number, naPniu: boolean) {
+        let y = 0
+        if (naPniu) {
+            klocek(x, 0, z, "spruce_log")
+            y = 1
+        }
+        klocek(x, y, z, "minecraft:candle [\"candles\"=" + (ile - 1) + ",\"lit\"=true]")
+    }
+
+    function swietlik(x: number, z: number) {
+        const y = randint(9, 21) / 10
+        player.execute("particle minecraft:firefly_particle " + xyz(x + 0.5, y, z + 0.5))
+    }
+
+    function gniazdo(x: number, z: number) {
+        const krzew = "minecraft:firefly_bush"
+        klocek(x, 0, z, krzew)
+        klocek(x + (x < 0 ? -1 : 1), 0, z, krzew)
+        klocek(x, 0, z + (z < 0 ? -1 : 1), krzew)
+        swietlik(x, z)
+    }
+
+    function swiatlaLasu() {
+        // Trzy bloki szerokości każdej ścieżki pozostają wolne.
+        for (let bok = -1; bok <= 1; bok += 2) {
+            swiece(2 * bok, 3, 2, false)
+            swiece(7 * bok, -2, 3, true)
+            swiece(2 * bok, 8, 2, true)
+            swiece(12 * bok, 3, 3, false)
+            swiece(7 * bok, -13, 4, false)
+            gniazdo(5 * bok, 6)
+            gniazdo(3 * bok, 12)
+            gniazdo(12 * bok, -3)
+            gniazdo(3 * bok, -12)
+        }
+    }
+
     function gestyLas() {
         // Cztery geste sektory, miedzy nimi wolne szlaki dla zombie.
         for (let a = -1; a <= 1; a += 2) {
@@ -207,6 +245,7 @@ namespace ognisko {
         }
         namiot(-5, "red_wool")
         namiot(5, "blue_wool")
+        swiatlaLasu()
         klocek(0, -2, 0, "stone")
         klocek(0, -1, 0, "campfire")
         klocek(0, 0, 0, "glass")
@@ -321,7 +360,7 @@ namespace ognisko {
             player.execute("effect @s resistance 65 0 true")
         }
         zginal = false
-        gameplay.setGameMode(SURVIVAL, mobs.target(LOCAL_PLAYER))
+        gameplay.setGameMode(ADVENTURE, mobs.target(LOCAL_PLAYER))
         // Pierwsze trzy sekundy minuty to odliczanie. Pierwsza fala w 5. sekundzie od startu zegara.
         const poczatek = zegar()
         const koniec = poczatek + 60 * 20
@@ -372,6 +411,10 @@ namespace ognisko {
             if (s != ostatnia) {
                 ostatnia = s
                 pilnujPolany()
+                // Krzewy świecą w cieniu. Na oświetlonej polanie dodajemy pojedyncze świetliki.
+                const bok = s % 2 == 0 ? 1 : -1
+                swietlik(bok * randint(2, 4), randint(4, 6))
+                if (s % 3 == 0) swietlik(-bok * randint(3, 5), -2)
                 if (wyslano < ileFal && !ostrzezono && s >= nastepna - 2 && s < nastepna) {
                     ostrzezono = true
                     odglos("note.bass", 0.8, 0.84)

@@ -1,6 +1,6 @@
 # Gęsty Las | 8–10 lat
 
-Minecraft Education • MakeCode • wersja 1.7.0. Wszystkie bloczki rozszerzenia mają polskie nazwy i są w jednej zakładce **Gęsty Las**. Gotowy warunek „jeśli … w przeciwnym razie” jest w kodzie startowym.
+Minecraft Education • MakeCode • wersja 1.8.0. Wszystkie bloczki rozszerzenia mają polskie nazwy i są w jednej zakładce **Gęsty Las**. Gotowy warunek „jeśli … w przeciwnym razie” jest w kodzie startowym.
 
 ## Przygotowanie
 
@@ -73,6 +73,12 @@ ognisko.miecz(function () {
 ```
 
 </details>
+
+## Światła i ochrona obozu
+
+Budowanie lasu automatycznie rozstawia 28 zapalonych świec w 10 miejscach i sadzi 8 skupisk po 3 krzewy świetlikowe. Po zmroku wypatruj świetlików wśród drzew. Podczas walki przelatują też nad polaną. Żaden dodatkowy bloczek ani pakiet nie jest potrzebny.
+
+Od początku odliczania działa tryb przygodowy. Dzieci mogą walczyć mieczem, a zwykłym kilofem nie rozbiją obozu. Po wygranej, przegranej lub poleceniu `stoplas` gra przywraca tryb kreatywny.
 
 ## Nocne dźwięki
 
